@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+    <title>PCB Inspection Monitor</title>
+    <style>
+      body {background:#1e293b;color:white;text-align:center;font-family:Arial;padding:20px}
+      .panel {background:#334155;border-radius:12px;padding:20px;margin:15px auto;max-width:1050px}
+      img {width:100%;max-width:960px;border-radius:8px}
+      .PASS {color:#4ade80} .FAIL,.ERROR {color:#f87171}
+      .CHECKING {color:#facc15} #parts {white-space:pre-line;line-height:2;font-size:18px}
+    </style>
+    <h1>PCB Inspection Monitoring System</h1><p>Raspberry Pi + OpenCV + Flask</p>
+    <div class="panel"><h2 id="final">CHECKING</h2><p id="camera">카메라 연결 중...</p>
+      <p id="error"></p><h3>실시간 카메라 영상</h3><img src="/video/original"></div>
+    <div class="panel"><h3>위치 보정된 PCB 검사</h3>
+      <img src="/video/aligned" style="max-width:800px"></div>
+    <div class="panel">
+      <h3>START 버튼 검사 기록</h3>
+      <h2 id="inspection_final">아직 검사하지 않음</h2>
+      <p id="inspection_message">물리 START 버튼을 누르세요.</p>
+      <p id="inspection_parts"></p>
+      <a href="/history" style="color:#93c5fd">검사 이력 보기</a>
+    </div>
+    <div class="panel"><h3>부품별 실시간 검사 결과</h3><div id="parts">검사 준비 중...</div></div>
+    <script>
+      async function updateStatus() {
+        try {
+          const response = await fetch('/api/status', {cache:'no-store'});
+          const data = await response.json();
+          const final = document.getElementById('final');
+          final.textContent = 'FINAL: ' + data.final;
+          final.className = data.final === 'PASS' ? 'PASS' :
+                            data.final === 'FAIL' ? 'FAIL' :
+                            data.final === 'ERROR' ? 'ERROR' : 'CHECKING';
+          document.getElementById('camera').textContent = 'CAMERA: ' + data.camera;
+          document.getElementById('error').textContent = data.error;
+          let text = '';
+          for (const name of ['7SEG', 'OLED', 'BUZZER', 'RESISTOR']) {
+            const part = data.parts[name];
+            if (!part) continue;
+            text += name + ': ' + part.status + ' / TM: ' + part.score;
+            if (part.blue !== undefined) text += ' / BLUE: ' + part.blue;
+            text += '\n';
+          }
+          document.getElementById('parts').textContent = text || '검사 대기 중';
+          const inspection = document.getElementById('inspection_final');
+          inspection.textContent = 'START RESULT: ' +
+            (data.inspection_final === '-' ? data.inspection_status : data.inspection_final);
+          inspection.className = data.inspection_final === 'PASS' ? 'PASS' :
+            data.inspection_final === 'FAIL' ? 'FAIL' : 'CHECKING';
+          document.getElementById('inspection_message').textContent = data.inspection_message;
+          const failed = Object.entries(data.inspection_parts)
+            .filter(([name, part]) => part.status === 'FAIL')
+            .map(([name]) => name);
+          document.getElementById('inspection_parts').textContent =
+            failed.length ? '불량 부품: ' + failed.join(', ') : '';
+        } catch (error) {
+          document.getElementById('camera').textContent = '서버 연결 오류';
+        }
+      }
+      updateStatus(); setInterval(updateStatus, 500);
+    </script></html>

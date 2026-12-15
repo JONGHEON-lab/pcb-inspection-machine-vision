@@ -1,0 +1,5 @@
+# 현재 장치에서 확인한 Python 패키지 버전.
+# OpenCV, NumPy, lgpio는 README의 apt 명령으로 설치합니다.
+Flask==3.1.1
+gpiozero==2.0.1
+luma.oled==3.16.0
