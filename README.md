@@ -7,6 +7,12 @@ Raspberry Pi와 USB 카메라로 PCB 위 부품(7-Segment, OLED, 부저, 저항)
 - **인원**: 1명 (노종헌, 개인 프로젝트)
 - **기술**: Python, OpenCV, NumPy, Flask, SQLite, gpiozero, luma.oled, Raspberry Pi
 
+## 시연영상
+
+[![시연영상 보기](https://img.youtube.com/vi/0QS1__gTrU4/hqdefault.jpg)](https://youtu.be/0QS1__gTrU4)
+
+▶ [YouTube에서 시연영상 보기](https://youtu.be/0QS1__gTrU4)
+
 ## 주요 기능
 
 1. **PCB 검출 및 위치 보정**: HSV 색상 마스크와 윤곽선으로 검은 배경 위 PCB의 네 모서리를 찾고, 원근 변환으로 800×640 기준 좌표에 맞춥니다.
